@@ -2,7 +2,6 @@
   "name": "mobile-first-practice",
   "version": "1.0.0",
   "description": "Device Detection and Responsive Wrapper System - A comprehensive solution for building adaptive user interfaces",
-  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
