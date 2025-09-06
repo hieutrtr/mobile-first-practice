@@ -203,35 +203,57 @@ interface ResponsiveWrapperProps {
 
 ### 4.5 Example Application Features
 
-#### 4.5.1 Dashboard Application
-**Requirement**: Create a comprehensive dashboard that demonstrates the responsive system.
+#### 4.5.1 E-Commerce Product Catalog Application
+**Use Case**: A product catalog application that adapts its interface based on device type to optimize the shopping experience.
+
+**Business Context**: 
+- **Mobile Users**: Browse products on-the-go, need quick access to key features (search, cart, product details)
+- **Tablet Users**: Browse at home/office, want a balance of mobile convenience and desktop functionality
+- **Desktop Users**: Research products thoroughly, compare multiple items, manage large orders
 
 **Acceptance Criteria**:
-- **Mobile Dashboard**: Touch-optimized interface with bottom navigation
-- **Tablet Dashboard**: Hybrid interface with sidebar and touch support
-- **Desktop Dashboard**: Full-featured interface with multiple panels
-- Device-specific layouts and interactions
-- Mock data for demonstration purposes
+- **Mobile Interface**: 
+  - Single-column product grid with large touch targets
+  - Bottom navigation bar (Home, Search, Cart, Profile)
+  - Swipe gestures for product images
+  - Quick-add to cart with minimal taps
+  - Simplified product details with expandable sections
+- **Tablet Interface**:
+  - Two-column layout with sidebar navigation
+  - Touch-optimized product cards with hover states
+  - Split-screen product comparison
+  - Floating action button for cart
+  - Collapsible filters and categories
+- **Desktop Interface**:
+  - Multi-column product grid with advanced filtering
+  - Sidebar with detailed filters and categories
+  - Product comparison table
+  - Advanced search with autocomplete
+  - Bulk actions and batch operations
+- Device-specific interactions and navigation patterns
+- Mock e-commerce data (products, categories, reviews, inventory)
 
 #### 4.5.2 Performance Analytics Dashboard
-**Requirement**: Create a dashboard showing system performance metrics.
+**Requirement**: Create a dashboard showing system performance metrics for the e-commerce application.
 
 **Acceptance Criteria**:
-- Real-time component loading statistics
-- Device type distribution
-- Error rates and retry statistics
-- Bundle size analysis
-- Loading time comparisons
+- Real-time component loading statistics for product pages
+- Device type distribution of users
+- Error rates and retry statistics for product loading
+- Bundle size analysis for different device types
+- Loading time comparisons across devices
+- E-commerce specific metrics (product view times, cart abandonment by device)
 
 #### 4.5.3 Interactive Examples
-**Requirement**: Provide interactive examples of the responsive system.
+**Requirement**: Provide interactive examples demonstrating the responsive system with the e-commerce use case.
 
 **Acceptance Criteria**:
-- Live device detection display
-- Component switching demonstration
-- Error simulation and recovery
-- Performance monitoring showcase
-- Configuration options panel
+- Live device detection display with current viewport info
+- Component switching demonstration (product grid layouts)
+- Error simulation and recovery (network failures, component errors)
+- Performance monitoring showcase (loading times, bundle sizes)
+- Configuration options panel (breakpoints, retry settings)
+- Product catalog with device-specific interactions
 
 ## 5. Non-Functional Requirements
 
@@ -264,24 +286,35 @@ interface ResponsiveWrapperProps {
 
 ### 6.1 Developer Stories
 **As a developer**, I want to:
-- See a working example of the responsive wrapper system
-- Understand how to implement device-specific components
-- Learn about performance optimization techniques
-- Access comprehensive documentation and examples
+- See a working example of the responsive wrapper system in an e-commerce context
+- Understand how to implement device-specific product catalog components
+- Learn about performance optimization techniques for product-heavy applications
+- Access comprehensive documentation and examples for e-commerce use cases
 
 ### 6.2 End User Stories
-**As an end user**, I want to:
-- Experience optimized interfaces for my device type
-- See fast loading times regardless of my device
-- Have a consistent experience across different screen sizes
-- Receive clear feedback when something goes wrong
+**As a mobile shopper**, I want to:
+- Browse products with large, touch-friendly interfaces
+- Quickly add items to cart with minimal taps
+- See product details optimized for my small screen
+- Navigate easily with bottom navigation
+
+**As a tablet user**, I want to:
+- Compare products side-by-side on my larger screen
+- Use touch gestures while having access to desktop-like features
+- See a balanced interface that works well for both touch and mouse
+
+**As a desktop user**, I want to:
+- Research products with advanced filtering and comparison tools
+- Manage large orders with bulk actions
+- Use keyboard shortcuts and advanced search features
+- See detailed product information in organized layouts
 
 ### 6.3 Product Manager Stories
 **As a product manager**, I want to:
-- Validate the technical specification through implementation
-- Demonstrate the business value of responsive design
-- Show performance improvements to stakeholders
-- Have a reference implementation for future projects
+- Validate the technical specification through a real e-commerce implementation
+- Demonstrate the business value of device-specific shopping experiences
+- Show performance improvements that directly impact conversion rates
+- Have a reference implementation for future e-commerce projects
 
 ## 7. Technical Architecture
 
@@ -293,24 +326,48 @@ src/
 │   │   ├── ResponsiveWrapper.tsx
 │   │   ├── ComponentLoadingErrorBoundary.tsx
 │   │   └── LoadingFallback.tsx
-│   ├── dashboard/
+│   ├── catalog/
 │   │   ├── mobile/
+│   │   │   ├── MobileProductGrid.tsx
+│   │   │   ├── MobileProductCard.tsx
+│   │   │   ├── MobileNavigation.tsx
+│   │   │   └── MobileProductDetails.tsx
 │   │   ├── tablet/
-│   │   └── desktop/
+│   │   │   ├── TabletProductGrid.tsx
+│   │   │   ├── TabletProductCard.tsx
+│   │   │   ├── TabletNavigation.tsx
+│   │   │   └── TabletProductComparison.tsx
+│   │   ├── desktop/
+│   │   │   ├── DesktopProductGrid.tsx
+│   │   │   ├── DesktopProductCard.tsx
+│   │   │   ├── DesktopNavigation.tsx
+│   │   │   ├── DesktopProductComparison.tsx
+│   │   │   └── DesktopAdvancedFilters.tsx
+│   │   └── shared/
+│   │       ├── ProductImage.tsx
+│   │       ├── ProductRating.tsx
+│   │       └── AddToCartButton.tsx
 │   └── ui/ (ShadCN components)
 ├── contexts/
-│   └── DeviceProvider.tsx
+│   ├── DeviceProvider.tsx
+│   └── CartProvider.tsx
 ├── hooks/
 │   ├── useDeviceType.ts
 │   ├── useComponentLoader.ts
-│   └── useComponentPreloader.ts
+│   ├── useComponentPreloader.ts
+│   └── useCart.ts
 ├── utils/
 │   ├── componentLoader.ts
-│   └── performanceMonitor.ts
+│   ├── performanceMonitor.ts
+│   └── ecommerceUtils.ts
 ├── data/
-│   └── mockData.ts
+│   ├── mockProducts.ts
+│   ├── mockCategories.ts
+│   └── mockUsers.ts
 └── pages/
-    ├── Dashboard.tsx
+    ├── ProductCatalog.tsx
+    ├── ProductDetails.tsx
+    ├── Cart.tsx
     ├── Analytics.tsx
     └── Examples.tsx
 ```
@@ -318,24 +375,30 @@ src/
 ### 7.2 Component Architecture
 ```mermaid
 graph TD
-    A[App] --> B[DeviceProvider]
-    B --> C[useDeviceType]
-    C --> D[ResponsiveWrapper]
-    D --> E[Component Loader]
-    E --> F[React.lazy Components]
-    D --> G[Error Boundary]
-    G --> H[Loading Fallback]
-    I[Performance Monitor] --> D
-    J[Component Cache] --> E
+    A[E-Commerce App] --> B[DeviceProvider]
+    A --> C[CartProvider]
+    B --> D[useDeviceType]
+    D --> E[ResponsiveWrapper]
+    E --> F[Component Loader]
+    F --> G[Device-Specific Components]
+    G --> H[Mobile Product Grid]
+    G --> I[Tablet Product Grid]
+    G --> J[Desktop Product Grid]
+    E --> K[Error Boundary]
+    K --> L[Loading Fallback]
+    M[Performance Monitor] --> E
+    N[Component Cache] --> F
+    O[E-commerce Utils] --> G
 ```
 
 ### 7.3 Data Flow
 1. **Device Detection**: DeviceProvider detects device characteristics
-2. **Component Selection**: ResponsiveWrapper selects appropriate component
-3. **Loading**: Component loader fetches and caches component
-4. **Rendering**: Component renders with device-specific props
-5. **Monitoring**: Performance monitor tracks metrics
-6. **Error Handling**: Error boundary handles failures with retries
+2. **Component Selection**: ResponsiveWrapper selects appropriate product catalog component
+3. **Loading**: Component loader fetches device-specific product components
+4. **Rendering**: Product components render with device-optimized layouts
+5. **User Interaction**: Device-specific interactions (touch, mouse, keyboard)
+6. **Monitoring**: Performance monitor tracks e-commerce specific metrics
+7. **Error Handling**: Error boundary handles component loading failures with retries
 
 ## 8. Implementation Plan
 
@@ -357,10 +420,12 @@ graph TD
 - Add component caching and preloading
 - Create performance analytics dashboard
 
-### 8.4 Phase 4: Example Application (Week 5-6)
-- Build device-specific dashboard components
-- Create mock data and API simulation
-- Implement interactive examples
+### 8.4 Phase 4: E-Commerce Application (Week 5-6)
+- Build device-specific product catalog components
+- Create mock e-commerce data (products, categories, reviews)
+- Implement shopping cart functionality
+- Add product comparison features
+- Create interactive examples and demos
 - Add comprehensive documentation
 
 ### 8.5 Phase 5: Testing & Polish (Week 7-8)
@@ -435,10 +500,35 @@ graph TD
 ### 12.1 Mock Data Structure
 ```typescript
 interface MockData {
+  products: Product[];
+  categories: Category[];
   users: User[];
+  reviews: Review[];
   analytics: AnalyticsData;
   performance: PerformanceMetrics;
   errors: ErrorLog[];
+}
+
+interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  images: string[];
+  category: string;
+  rating: number;
+  reviewCount: number;
+  inStock: boolean;
+  features: string[];
+  specifications: Record<string, string>;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  description: string;
+  parentId?: string;
+  productCount: number;
 }
 
 interface User {
@@ -447,6 +537,19 @@ interface User {
   email: string;
   deviceType: 'mobile' | 'tablet' | 'desktop';
   lastActive: Date;
+  cart: CartItem[];
+  wishlist: string[];
+}
+
+interface Review {
+  id: string;
+  productId: string;
+  userId: string;
+  rating: number;
+  title: string;
+  comment: string;
+  date: Date;
+  helpful: number;
 }
 ```
 
