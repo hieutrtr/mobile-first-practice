@@ -3,6 +3,7 @@ import { DeviceProvider } from './contexts/DeviceProvider';
 import { useDeviceType } from './hooks/useDeviceType';
 import DeviceInfo from './components/DeviceInfo';
 import MobileCatalog from './pages/MobileCatalog';
+import TabletCatalog from './pages/TabletCatalog';
 import './App.css';
 
 /**
@@ -11,16 +12,21 @@ import './App.css';
  * Contains the main app logic with navigation between different views
  */
 const AppContent: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog'>('home');
   const device = useDeviceType();
 
-  const handleNavigate = (view: 'home' | 'mobile-catalog') => {
+  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog') => {
     setCurrentView(view);
   };
 
   // Show mobile catalog if on mobile device or if explicitly requested
   if (currentView === 'mobile-catalog' || device.isMobile) {
     return <MobileCatalog onBack={() => handleNavigate('home')} />;
+  }
+
+  // Show tablet catalog if on tablet device or if explicitly requested
+  if (currentView === 'tablet-catalog' || device.isTablet) {
+    return <TabletCatalog onBack={() => handleNavigate('home')} />;
   }
 
   return (
@@ -51,6 +57,18 @@ const AppContent: React.FC = () => {
                   bottom navigation, and mobile-specific interactions.
                 </p>
               </button>
+              <button
+                onClick={() => handleNavigate('tablet-catalog')}
+                className="p-4 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors text-left"
+              >
+                <h3 className="font-semibold text-gray-900 mb-2">📱 Tablet E-Commerce Catalog</h3>
+                <p className="text-sm text-gray-600">
+                  Two-column layout with product comparison, sidebar navigation, 
+                  and hybrid touch/mouse interactions.
+                </p>
+              </button>
+            </div>
+            <div className="mt-4">
               <div className="p-4 border border-gray-200 rounded-lg bg-gray-50">
                 <h3 className="font-semibold text-gray-900 mb-2">💻 Desktop Catalog (Coming Soon)</h3>
                 <p className="text-sm text-gray-600">
