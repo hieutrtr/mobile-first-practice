@@ -267,16 +267,34 @@ function App() {
 ### Vibe Coder Prompt for Initial Setup
 
 ```
-Create a React TypeScript project with device detection system:
-- DeviceProvider context with real-time viewport monitoring
-- useDeviceType hook with utility methods
-- DeviceInfo component for demonstration
-- TypeScript interfaces for device context
-- ShadCN UI + Tailwind CSS for styling
-- Performance optimizations with memoization
+Create a React TypeScript project for [PROJECT_NAME] with device detection system:
 
-Auto-detect device type (mobile/tablet/desktop) based on screen width,
-provide touch capability detection, and utility methods for device-specific logic.
+**Project Structure:**
+- src/contexts/DeviceProvider.tsx - Device detection context
+- src/hooks/useDeviceType.ts - Enhanced device hook
+- src/components/DeviceInfo.tsx - Demo component
+- src/types/device.ts - TypeScript interfaces
+- src/components/ui/ - ShadCN UI components
+
+**Requirements:**
+- DeviceProvider with real-time viewport monitoring (300ms debounce)
+- Breakpoints: mobile < 768px, tablet 768-1024px, desktop > 1024px
+- Touch capability detection using navigator.maxTouchPoints
+- useDeviceType hook with utility methods (isDevice, getDeviceClass, supportsTouch)
+- DeviceInfo component showing current device characteristics
+- ShadCN UI + Tailwind CSS for styling
+- Performance optimizations with useMemo and useCallback
+
+**Context:**
+This is for a [MOBILE_FIRST_APP_TYPE] that needs to adapt its interface based on device type.
+The system should automatically detect device characteristics and provide utilities for
+device-specific component rendering and styling.
+
+**Expected Output:**
+- Working device detection system
+- Demo page showing real-time device information
+- Type-safe device context throughout the app
+- Responsive design foundation for [SPECIFIC_USE_CASE]
 ```
 
 ---
