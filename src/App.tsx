@@ -5,6 +5,7 @@ import DeviceInfo from './components/DeviceInfo';
 import MobileCatalog from './pages/MobileCatalog';
 import TabletCatalog from './pages/TabletCatalog';
 import DesktopCatalog from './pages/DesktopCatalog';
+import PerformanceDemo from './pages/PerformanceDemo';
 import './App.css';
 
 /**
@@ -13,10 +14,10 @@ import './App.css';
  * Contains the main app logic with navigation between different views
  */
 const AppContent: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo'>('home');
   const device = useDeviceType();
 
-  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog') => {
+  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo') => {
     setCurrentView(view);
   };
 
@@ -33,6 +34,11 @@ const AppContent: React.FC = () => {
   // Show desktop catalog if on desktop device or if explicitly requested
   if (currentView === 'desktop-catalog' || device.isDesktop) {
     return <DesktopCatalog onBack={() => handleNavigate('home')} />;
+  }
+
+  // Show performance demo if requested
+  if (currentView === 'performance-demo') {
+    return <PerformanceDemo onBack={() => handleNavigate('home')} />;
   }
 
   return (
@@ -83,6 +89,19 @@ const AppContent: React.FC = () => {
                 <p className="text-sm text-gray-600">
                   Multi-column layout with advanced filtering, 
                   comprehensive product comparison, and keyboard shortcuts.
+                </p>
+              </button>
+            </div>
+            
+            <div className="mt-4">
+              <button
+                onClick={() => handleNavigate('performance-demo')}
+                className="p-4 border border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors text-left w-full"
+              >
+                <h3 className="font-semibold text-gray-900 mb-2">⚡ Performance & UX Demo</h3>
+                <p className="text-sm text-gray-600">
+                  Fast loading, error handling, responsive design, 
+                  and performance monitoring demonstrations.
                 </p>
               </button>
             </div>
