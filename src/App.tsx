@@ -4,6 +4,7 @@ import { useDeviceType } from './hooks/useDeviceType';
 import DeviceInfo from './components/DeviceInfo';
 import MobileCatalog from './pages/MobileCatalog';
 import TabletCatalog from './pages/TabletCatalog';
+import DesktopCatalog from './pages/DesktopCatalog';
 import './App.css';
 
 /**
@@ -12,10 +13,10 @@ import './App.css';
  * Contains the main app logic with navigation between different views
  */
 const AppContent: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog'>('home');
   const device = useDeviceType();
 
-  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog') => {
+  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog') => {
     setCurrentView(view);
   };
 
@@ -27,6 +28,11 @@ const AppContent: React.FC = () => {
   // Show tablet catalog if on tablet device or if explicitly requested
   if (currentView === 'tablet-catalog' || device.isTablet) {
     return <TabletCatalog onBack={() => handleNavigate('home')} />;
+  }
+
+  // Show desktop catalog if on desktop device or if explicitly requested
+  if (currentView === 'desktop-catalog' || device.isDesktop) {
+    return <DesktopCatalog onBack={() => handleNavigate('home')} />;
   }
 
   return (
@@ -69,13 +75,16 @@ const AppContent: React.FC = () => {
               </button>
             </div>
             <div className="mt-4">
-              <div className="p-4 border border-gray-200 rounded-lg bg-gray-50">
-                <h3 className="font-semibold text-gray-900 mb-2">💻 Desktop Catalog (Coming Soon)</h3>
+              <button
+                onClick={() => handleNavigate('desktop-catalog')}
+                className="p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left w-full"
+              >
+                <h3 className="font-semibold text-gray-900 mb-2">💻 Desktop E-Commerce Catalog</h3>
                 <p className="text-sm text-gray-600">
                   Multi-column layout with advanced filtering, 
                   comprehensive product comparison, and keyboard shortcuts.
                 </p>
-              </div>
+              </button>
             </div>
           </div>
         </div>
