@@ -1,0 +1,62 @@
+/* App.css - Global styles for the device detection demo */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles for device-specific components */
+.device-mobile {
+  /* Mobile-specific styles */
+}
+
+.device-tablet {
+  /* Tablet-specific styles */
+}
+
+.device-desktop {
+  /* Desktop-specific styles */
+}
+
+/* Responsive container */
+.container {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+/* Device-specific animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Touch-friendly interactions */
+.touch-target {
+  @apply min-h-[44px] min-w-[44px];
+}
+
+/* Responsive typography */
+.text-responsive {
+  @apply text-sm sm:text-base lg:text-lg;
+}
+
+/* Device-specific shadows */
+.shadow-mobile {
+  @apply shadow-sm;
+}
+
+.shadow-tablet {
+  @apply shadow-md;
+}
+
+.shadow-desktop {
+  @apply shadow-lg;
+}
