@@ -7,6 +7,7 @@ import TabletCatalog from './pages/TabletCatalog';
 import DesktopCatalog from './pages/DesktopCatalog';
 import PerformanceDemo from './pages/PerformanceDemo';
 import { DeveloperDashboard } from './pages/DeveloperDashboard';
+import { StandardsDashboard } from './pages/StandardsDashboard';
 import './App.css';
 
 /**
@@ -15,10 +16,9 @@ import './App.css';
  * Contains the main app logic with navigation between different views
  */
 const AppContent: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo' | 'developer-dashboard'>('home');
-  const device = useDeviceType();
+  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo' | 'developer-dashboard' | 'standards-dashboard'>('home');
 
-  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo' | 'developer-dashboard') => {
+  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo' | 'developer-dashboard' | 'standards-dashboard') => {
     setCurrentView(view);
   };
 
@@ -45,6 +45,11 @@ const AppContent: React.FC = () => {
   // Show developer dashboard if requested
   if (currentView === 'developer-dashboard') {
     return <DeveloperDashboard onBack={() => handleNavigate('home')} />;
+  }
+
+  // Show standards dashboard if requested
+  if (currentView === 'standards-dashboard') {
+    return <StandardsDashboard onBack={() => handleNavigate('home')} />;
   }
 
   return (
@@ -121,6 +126,19 @@ const AppContent: React.FC = () => {
                 <p className="text-sm text-gray-600">
                   Development tools, performance monitoring, analytics, 
                   and component testing utilities for developers and admins.
+                </p>
+              </button>
+            </div>
+            
+            <div className="mt-4">
+              <button
+                onClick={() => handleNavigate('standards-dashboard')}
+                className="p-4 border border-gray-200 rounded-lg hover:border-teal-500 hover:bg-teal-50 transition-colors text-left w-full"
+              >
+                <h3 className="font-semibold text-gray-900 mb-2">📋 Standards & Quality Dashboard</h3>
+                <p className="text-sm text-gray-600">
+                  Story prioritization, acceptance criteria validation, 
+                  and quality assurance management for project standards.
                 </p>
               </button>
             </div>
