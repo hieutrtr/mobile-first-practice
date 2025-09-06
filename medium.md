@@ -170,13 +170,46 @@ graph TD
 
 ## Implementation Guide
 
-### Step 1: Setting Up Device Detection
+This section walks you through building the device detection system from scratch, explaining each component's purpose and how they work together to create adaptive user interfaces.
 
-The foundation of our system is a React Context that provides device detection capabilities throughout the application. Here's the core interface:
+### Step 1: Understanding the Architecture
+
+Before diving into code, let's understand the system architecture:
+
+```mermaid
+graph TD
+    A[DeviceProvider Context] --> B[useDeviceType Hook]
+    B --> C[Device-Specific Components]
+    C --> D[Mobile Components]
+    C --> E[Tablet Components]
+    C --> F[Desktop Components]
+    
+    A --> G[Real-time Detection]
+    G --> H[Screen Size Monitoring]
+    G --> I[Touch Capability Detection]
+    G --> J[User Agent Analysis]
+    
+    B --> K[Utility Methods]
+    K --> L[Device Type Checking]
+    K --> M[CSS Class Generation]
+    K --> N[Touch Support Detection]
+```
+
+### Step 2: Creating the Type Definitions
+
+First, we define TypeScript interfaces to ensure type safety throughout our application:
 
 ```typescript
-interface DeviceContext {
-  deviceType: 'mobile' | 'tablet' | 'desktop';
+// src/types/device.ts
+export type DeviceType = 'mobile' | 'tablet' | 'desktop';
+
+export interface DeviceBreakpoints {
+  mobile: number;    // e.g., 768px
+  tablet: number;    // e.g., 1024px
+}
+
+export interface DeviceContext {
+  deviceType: DeviceType;
   isMobile: boolean;
   isTablet: boolean;
   isDesktop: boolean;
@@ -184,84 +217,319 @@ interface DeviceContext {
   screenHeight: number;
   isTouch: boolean;
   userAgent: string;
-  breakpoints: { mobile: number; tablet: number; };
+  breakpoints: DeviceBreakpoints;
 }
 ```
 
-The DeviceProvider automatically detects device characteristics with debounced updates:
+**Why this matters**: Type definitions ensure that our device detection system is predictable and prevents runtime errors. The `DeviceType` union type restricts values to only valid device types, while the `DeviceContext` interface defines exactly what data is available to components.
+
+### Step 3: Building the DeviceProvider Context
+
+The `DeviceProvider` is the heart of our system. It's a React Context that automatically detects device characteristics and provides them to all child components:
 
 ```typescript
-// Key detection logic
-const deviceType = useMemo((): DeviceType => {
-  if (screenWidth < breakpoints.mobile) return 'mobile';
-  if (screenWidth < breakpoints.tablet) return 'tablet';
-  return 'desktop';
-}, [screenWidth, breakpoints]);
+// src/contexts/DeviceProvider.tsx
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { DeviceContext, DeviceType, DeviceBreakpoints } from '../types/device';
 
-// Debounced resize handler (300ms delay)
-const handleResize = () => {
-  clearTimeout(timeoutId);
-  timeoutId = setTimeout(updateDimensions, 300);
+// Create the context with default values
+const DeviceContext = createContext<DeviceContext | null>(null);
+
+interface DeviceProviderProps {
+  children: React.ReactNode;
+  breakpoints?: DeviceBreakpoints;
+  enableTouchDetection?: boolean;
+  enableUserAgentDetection?: boolean;
+}
+
+export const DeviceProvider: React.FC<DeviceProviderProps> = ({
+  children,
+  breakpoints = { mobile: 768, tablet: 1024 },
+  enableTouchDetection = true,
+  enableUserAgentDetection = true,
+}) => {
+  const [screenWidth, setScreenWidth] = useState(window.innerWidth);
+  const [screenHeight, setScreenHeight] = useState(window.innerHeight);
+  const [userAgent, setUserAgent] = useState(window.navigator.userAgent);
+
+  // Device type calculation with memoization for performance
+  const deviceType = useMemo((): DeviceType => {
+    if (screenWidth < breakpoints.mobile) return 'mobile';
+    if (screenWidth < breakpoints.tablet) return 'tablet';
+    return 'desktop';
+  }, [screenWidth, breakpoints]);
+
+  // Touch capability detection
+  const isTouch = useMemo(() => {
+    if (!enableTouchDetection) return false;
+    return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  }, [enableTouchDetection]);
+
+  // Computed boolean flags for easier component logic
+  const isMobile = deviceType === 'mobile';
+  const isTablet = deviceType === 'tablet';
+  const isDesktop = deviceType === 'desktop';
+
+  // Debounced resize handler to prevent excessive re-renders
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    
+    const handleResize = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        setScreenWidth(window.innerWidth);
+        setScreenHeight(window.innerHeight);
+      }, 300); // 300ms debounce
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(timeoutId);
+    };
+  }, []);
+
+  // Context value with all device information
+  const contextValue: DeviceContext = {
+    deviceType,
+    isMobile,
+    isTablet,
+    isDesktop,
+    screenWidth,
+    screenHeight,
+    isTouch,
+    userAgent,
+    breakpoints,
+  };
+
+  return (
+    <DeviceContext.Provider value={contextValue}>
+      {children}
+    </DeviceContext.Provider>
+  );
 };
 ```
 
-### Step 2: Enhanced Device Hook
+**Key concepts explained**:
+- **Context Creation**: `createContext` creates a React context that can be consumed by any child component
+- **State Management**: We use `useState` to track screen dimensions and user agent
+- **Memoization**: `useMemo` prevents unnecessary recalculations of device type and touch capability
+- **Debouncing**: The resize handler uses a 300ms delay to prevent excessive updates during window resizing
+- **Event Cleanup**: Proper cleanup of event listeners prevents memory leaks
 
-The `useDeviceType` hook provides utility methods for device-specific logic:
+### Step 4: Creating the useDeviceType Hook
+
+The `useDeviceType` hook is a custom hook that provides easy access to device information and utility methods:
 
 ```typescript
-const device = useDeviceType();
+// src/hooks/useDeviceType.ts
+import { useContext, useCallback } from 'react';
+import { DeviceContext } from '../contexts/DeviceProvider';
+import { DeviceType } from '../types/device';
 
-// Device-specific styling
-<div className={device.getDeviceClass('base-component')}>
-  {device.isMobile && <MobileLayout />}
-  {device.isTablet && <TabletLayout />}
-  {device.isDesktop && <DesktopLayout />}
-</div>
+export const useDeviceType = () => {
+  const context = useContext(DeviceContext);
+  
+  if (!context) {
+    throw new Error('useDeviceType must be used within a DeviceProvider');
+  }
 
-// Touch capability detection
-{device.supportsTouch() ? <TouchInterface /> : <MouseInterface />}
+  // Utility method to check if current device matches a specific type
+  const isDevice = useCallback((type: DeviceType): boolean => {
+    return context.deviceType === type;
+  }, [context.deviceType]);
+
+  // Utility method to generate CSS classes based on device type
+  const getDeviceClass = useCallback((baseClass: string): string => {
+    const devicePrefix = context.deviceType;
+    return `${baseClass} ${baseClass}--${devicePrefix}`;
+  }, [context.deviceType]);
+
+  // Utility method to check touch support
+  const supportsTouch = useCallback((): boolean => {
+    return context.isTouch;
+  }, [context.isTouch]);
+
+  // Utility method to check if screen is within a specific breakpoint
+  const isWithinBreakpoint = useCallback((min: number, max?: number): boolean => {
+    if (max) {
+      return context.screenWidth >= min && context.screenWidth < max;
+    }
+    return context.screenWidth >= min;
+  }, [context.screenWidth]);
+
+  // Return context data plus utility methods
+  return {
+    ...context,
+    isDevice,
+    getDeviceClass,
+    supportsTouch,
+    isWithinBreakpoint,
+  };
+};
 ```
 
-### Step 3: Device Information Component
+**Why this hook is powerful**:
+- **Error Boundary**: Throws an error if used outside DeviceProvider, preventing silent failures
+- **Utility Methods**: Provides convenient methods for common device-specific logic
+- **Memoization**: Uses `useCallback` to prevent unnecessary re-renders
+- **Type Safety**: Full TypeScript support with proper return types
 
-A simple component that demonstrates real-time device detection:
+### Step 5: Building Device-Specific Components
+
+Now we can create components that automatically adapt based on device type:
 
 ```typescript
-export const DeviceInfo = () => {
+// src/components/DeviceInfo.tsx
+import React from 'react';
+import { useDeviceType } from '../hooks/useDeviceType';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+
+export const DeviceInfo: React.FC = () => {
   const device = useDeviceType();
   
   return (
-    <Card>
+    <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <div className={`h-3 w-3 rounded-full ${
+            device.isMobile ? 'bg-blue-500' : 
+            device.isTablet ? 'bg-green-500' : 'bg-purple-500'
+          }`} />
           Device: {device.deviceType.toUpperCase()}
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <p>Screen: {device.screenWidth} × {device.screenHeight}</p>
-        <p>Touch: {device.supportsTouch() ? 'Yes' : 'No'}</p>
+      <CardContent className="space-y-2">
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <span className="font-medium">Screen:</span>
+            <div>{device.screenWidth} × {device.screenHeight}</div>
+          </div>
+          <div>
+            <span className="font-medium">Touch:</span>
+            <div>{device.supportsTouch() ? 'Yes' : 'No'}</div>
+          </div>
+          <div>
+            <span className="font-medium">Breakpoints:</span>
+            <div>Mobile: {device.breakpoints.mobile}px</div>
+            <div>Tablet: {device.breakpoints.tablet}px</div>
+          </div>
+          <div>
+            <span className="font-medium">User Agent:</span>
+            <div className="text-xs text-gray-500 truncate">
+              {device.userAgent.substring(0, 30)}...
+            </div>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
 };
 ```
 
-### Step 4: Application Setup
+**Component benefits**:
+- **Automatic Adaptation**: The component automatically updates when device characteristics change
+- **Visual Indicators**: Color-coded device type indicators for easy identification
+- **Comprehensive Information**: Shows all relevant device information in an organized layout
+- **Responsive Design**: Uses Tailwind CSS classes that work across all device types
 
-Wrap your app with the DeviceProvider:
+### Step 6: Application Integration
+
+Finally, we integrate everything into our main application:
 
 ```typescript
+// src/App.tsx
+import React from 'react';
+import { DeviceProvider } from './contexts/DeviceProvider';
+import { DeviceInfo } from './components/DeviceInfo';
+import './App.css';
+
 function App() {
   return (
     <DeviceProvider
       breakpoints={{ mobile: 768, tablet: 1024 }}
       enableTouchDetection={true}
+      enableUserAgentDetection={true}
     >
-      <YourApp />
+      <div className="min-h-screen bg-gray-50 py-8">
+        <div className="container mx-auto px-4">
+          <header className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-gray-900 mb-4">
+              Device Detection System
+            </h1>
+            <p className="text-lg text-gray-600">
+              Real-time device detection and adaptive UI
+            </p>
+          </header>
+          
+          <main className="max-w-4xl mx-auto">
+            <DeviceInfo />
+          </main>
+        </div>
+      </div>
     </DeviceProvider>
   );
 }
+
+export default App;
+```
+
+**Integration benefits**:
+- **Provider Wrapping**: The entire app is wrapped with DeviceProvider, making device information available everywhere
+- **Configurable**: Breakpoints and detection features can be customized
+- **Clean Architecture**: Separation of concerns with clear component boundaries
+- **Scalable**: Easy to add new device-specific components
+
+### Step 7: Advanced Usage Patterns
+
+Here are some advanced patterns you can implement with the device detection system:
+
+```typescript
+// Conditional rendering based on device type
+const ResponsiveComponent = () => {
+  const device = useDeviceType();
+  
+  return (
+    <div>
+      {device.isMobile && <MobileNavigation />}
+      {device.isTablet && <TabletNavigation />}
+      {device.isDesktop && <DesktopNavigation />}
+    </div>
+  );
+};
+
+// Dynamic styling based on device capabilities
+const TouchOptimizedButton = () => {
+  const device = useDeviceType();
+  
+  return (
+    <button 
+      className={`
+        ${device.getDeviceClass('btn')}
+        ${device.supportsTouch() ? 'min-h-[44px]' : 'min-h-[32px]'}
+        ${device.isMobile ? 'text-lg' : 'text-base'}
+      `}
+    >
+      Click me
+    </button>
+  );
+};
+
+// Performance optimization based on device
+const OptimizedImage = ({ src, alt }) => {
+  const device = useDeviceType();
+  
+  const imageSize = device.isMobile ? 'small' : 
+                   device.isTablet ? 'medium' : 'large';
+  
+  return (
+    <img 
+      src={`${src}?size=${imageSize}`}
+      alt={alt}
+      loading={device.isMobile ? 'lazy' : 'eager'}
+    />
+  );
+};
 ```
 
 ### Vibe Coder Prompt for Initial Setup
