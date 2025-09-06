@@ -6,6 +6,7 @@ import MobileCatalog from './pages/MobileCatalog';
 import TabletCatalog from './pages/TabletCatalog';
 import DesktopCatalog from './pages/DesktopCatalog';
 import PerformanceDemo from './pages/PerformanceDemo';
+import { DeveloperDashboard } from './pages/DeveloperDashboard';
 import './App.css';
 
 /**
@@ -14,31 +15,36 @@ import './App.css';
  * Contains the main app logic with navigation between different views
  */
 const AppContent: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo' | 'developer-dashboard'>('home');
   const device = useDeviceType();
 
-  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo') => {
+  const handleNavigate = (view: 'home' | 'mobile-catalog' | 'tablet-catalog' | 'desktop-catalog' | 'performance-demo' | 'developer-dashboard') => {
     setCurrentView(view);
   };
 
-  // Show mobile catalog if on mobile device or if explicitly requested
-  if (currentView === 'mobile-catalog' || device.isMobile) {
+  // Show mobile catalog if explicitly requested
+  if (currentView === 'mobile-catalog') {
     return <MobileCatalog onBack={() => handleNavigate('home')} />;
   }
 
-  // Show tablet catalog if on tablet device or if explicitly requested
-  if (currentView === 'tablet-catalog' || device.isTablet) {
+  // Show tablet catalog if explicitly requested
+  if (currentView === 'tablet-catalog') {
     return <TabletCatalog onBack={() => handleNavigate('home')} />;
   }
 
-  // Show desktop catalog if on desktop device or if explicitly requested
-  if (currentView === 'desktop-catalog' || device.isDesktop) {
+  // Show desktop catalog if explicitly requested
+  if (currentView === 'desktop-catalog') {
     return <DesktopCatalog onBack={() => handleNavigate('home')} />;
   }
 
   // Show performance demo if requested
   if (currentView === 'performance-demo') {
     return <PerformanceDemo onBack={() => handleNavigate('home')} />;
+  }
+
+  // Show developer dashboard if requested
+  if (currentView === 'developer-dashboard') {
+    return <DeveloperDashboard onBack={() => handleNavigate('home')} />;
   }
 
   return (
@@ -102,6 +108,19 @@ const AppContent: React.FC = () => {
                 <p className="text-sm text-gray-600">
                   Fast loading, error handling, responsive design, 
                   and performance monitoring demonstrations.
+                </p>
+              </button>
+            </div>
+            
+            <div className="mt-4">
+              <button
+                onClick={() => handleNavigate('developer-dashboard')}
+                className="p-4 border border-gray-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition-colors text-left w-full"
+              >
+                <h3 className="font-semibold text-gray-900 mb-2">🛠️ Developer Dashboard</h3>
+                <p className="text-sm text-gray-600">
+                  Development tools, performance monitoring, analytics, 
+                  and component testing utilities for developers and admins.
                 </p>
               </button>
             </div>
